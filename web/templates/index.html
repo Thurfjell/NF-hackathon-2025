@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ye Yule Oracle</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.8/dist/htmx.min.js"></script>
+</head>
+
+<body class="bg-gray-800 text-white flex flex-col min-h-screen p-4">
+
+    <main class="flex-1 flex flex-col items-center justify-start mt-4">
+        <h1 class="text-3xl font-bold mb-6 text-yellow-300">✨ Ye Yule Oracle ✨</h1>
+
+        <form class="flex flex-col items-center w-full max-w-md bg-gray-900 p-6 rounded-lg shadow-lg">
+            <input type="text" name="question" id="question" placeholder="Ask the Yule Oracle..."
+                class="border p-2 w-full mb-4 rounded text-black focus:outline-yellow-300" required />
+            <button hx-post="/rune-scrolls" hx-trigger="click" hx-target="#scrolls" hx-swap="innerHTML"
+                hx-indicator="#loader"
+                class="p-2 w-full bg-green-500 text-white font-bold rounded hover:bg-green-600 transition">
+                Ask Oracle
+            </button>
+        </form>
+
+        <div id="scrolls"
+            class="max-w-md mx-auto bg-gray-900 p-6 rounded-xl shadow-2xl mt-8 text-white flex flex-col items-center space-y-4 relative min-h-24">
+            <!-- Idle state -->
+            <div id="idle" class="flex flex-col items-center space-y-2">
+                <img src="/idle.gif" class="w-60 h-60 rounded-full border-4 border-yellow-300" alt="Oracle idle">
+                <p class="text-yellow-300 font-semibold">Go on, ask then, stop wasting the oracle's time...</p>
+            </div>
+        </div>
+
+        <!-- Loader overlay -->
+        <div id="loader"
+            class="fixed inset-0 flex flex-col items-center justify-center bg-black/50 backdrop-blur-sm opacity-0 transition-opacity pointer-events-none z-50">
+            <img src="/loader.gif" class="h-96 rounded-full border-4 border-yellow-300" alt="Oracle loading">
+            <p class="text-yellow-300 font-bold mt-4 text-center px-4">Silence! The Oracle is thinking...</p>
+        </div>
+
+    </main>
+
+    <footer class="mt-12 text-gray-300 text-center text-sm py-4 relative">
+        ✨ Crafted with mead, runes, and a pinch of AI magic by <strong>DJ Ludwig + ChatGPT</strong> Xoxo. 🎄
+        <div id="sparkles" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+    </footer>
+
+    <script>
+        const sparklesContainer = document.getElementById("sparkles");
+
+        function createSparkle() {
+            const sparkle = document.createElement("div");
+            sparkle.classList.add("sparkle");
+            sparkle.style.left = Math.random() * sparklesContainer.offsetWidth + "px";
+            sparkle.style.top = Math.random() * sparklesContainer.offsetHeight + "px";
+            sparklesContainer.appendChild(sparkle);
+
+            setTimeout(() => sparkle.remove(), 1200);
+        }
+
+        // make a few sparkles every 300ms for gentle shimmer
+        setInterval(() => {
+            for (let i = 0; i < 2; i++) createSparkle();
+        }, 300);
+
+        // HTMX automatically adds "htmx-request" to body during requests, we can use it
+        document.body.addEventListener('htmx:configRequest', () => {
+            document.getElementById('loader').style.opacity = "1";
+            document.getElementById('idle').style.opacity = "0";
+            document.getElementById('loader').style.pointerEvents = "auto";
+        });
+
+        document.body.addEventListener('htmx:afterSwap', () => {
+            document.getElementById('loader').style.opacity = "0";
+            document.getElementById('loader').style.pointerEvents = "none";
+        });
+    </script>
+    <style>
+        #loader {
+            position: absolute;
+            inset: 0;
+            /* top/right/bottom/left = 0 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            background: rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: gold;
+            border-radius: 50%;
+            opacity: 0.9;
+            animation: twinkle 1s ease-in-out forwards;
+        }
+
+        @keyframes twinkle {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 0.9;
+            }
+
+            50% {
+                transform: translateY(-6px) scale(1.5);
+                opacity: 0.3;
+            }
+
+            100% {
+                transform: translateY(0) scale(1);
+                opacity: 0.9;
+            }
+        }
+    </style>
+
+</body>
+
+</html>

@@ -1,0 +1,29 @@
+# Node / Bun
+node_modules/
+
+# Bun build artifacts
+dist/
+.out/
+.cache/
+
+# Ollama AI model data
+ollama-data/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE / Editor
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# Optional: temporary files
+*.tmp

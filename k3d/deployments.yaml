@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: yule-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: yule-app
+  template:
+    metadata:
+      labels:
+        app: yule-app
+    spec:
+      containers:
+        - name: yule-app
+          image: yule-app:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 1337
+          env:
+            - name: OLLAMA_URL
+              value: "http://ollama-svc:11434"
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ollama
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ollama
+  template:
+    metadata:
+      labels:
+        app: ollama
+    spec:
+      containers:
+        - name: ollama
+          image: ollama/ollama:latest
+          ports:
+            - containerPort: 11434
+          # DO NOT override the command; the official image autostarts the server
+          volumeMounts:
+            - name: ollama-data
+              mountPath: /root/.ollama
+      volumes:
+        - name: ollama-data
+          persistentVolumeClaim:
+            claimName: ollama-pvc
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ollama-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
